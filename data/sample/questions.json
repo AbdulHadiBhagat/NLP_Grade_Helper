@@ -1,0 +1,32 @@
+{
+  "questions": [
+    {
+      "id": "q1",
+      "text": "How does TCP differ from UDP?",
+      "model_answer": "TCP is connection-oriented and guarantees that data arrives in order. UDP is connectionless, does not guarantee delivery and has lower overhead.",
+      "concepts": [
+        {"id": "c1", "text": "TCP is connection-oriented and UDP is connectionless.", "weight": 2},
+        {"id": "c2", "text": "TCP guarantees delivery and UDP does not.", "weight": 2},
+        {"id": "c3", "text": "UDP has lower overhead than TCP.", "weight": 1}
+      ]
+    },
+    {
+      "id": "q2",
+      "text": "What is the difference between a stack and a queue?",
+      "model_answer": "A stack removes the most recently added item first (LIFO). A queue removes the oldest item first (FIFO).",
+      "concepts": [
+        {"id": "c1", "text": "A stack is last in, first out.", "weight": 2},
+        {"id": "c2", "text": "A queue is first in, first out.", "weight": 2}
+      ]
+    },
+    {
+      "id": "q3",
+      "text": "Why does binary search run in O(log n) time, and what does it require?",
+      "model_answer": "Each comparison discards half of the remaining elements, so the number of steps grows logarithmically. The data must be sorted.",
+      "concepts": [
+        {"id": "c1", "text": "Each step halves the search space.", "weight": 3},
+        {"id": "c2", "text": "The data must be sorted.", "weight": 2}
+      ]
+    }
+  ]
+}

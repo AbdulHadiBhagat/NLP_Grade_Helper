@@ -1,0 +1,2 @@
+# Needed only for the embedding baseline. Everything else is standard library.
+sentence-transformers==6.3.0
