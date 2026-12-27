@@ -16,8 +16,8 @@ from statistics import fmean
 
 import streamlit as st
 
-from antigravity import teacher
-from antigravity.models import Verdict
+from nlp_grade_helper import teacher
+from nlp_grade_helper.models import Verdict
 
 ROOT = Path(__file__).resolve().parent
 DEV = ROOT / "data" / "private" / "mohler"
@@ -237,8 +237,8 @@ def overview_page(items, decisions) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Anti-Gravity review", layout="wide")
-    st.title("Anti-Gravity")
+    st.set_page_config(page_title="NLP_Grade_Helper review", layout="wide")
+    st.title("NLP_Grade_Helper")
     args = options()
     files = tuple(
         str(f) for f in (args.questions, args.answers, args.evidence, args.settings, args.bank)

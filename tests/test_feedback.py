@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from antigravity.feedback import (
+from nlp_grade_helper.feedback import (
     ACCUSING,
     load_bank,
     make_bank,
@@ -15,8 +15,8 @@ from antigravity.feedback import (
     save_bank,
     write_feedback,
 )
-from antigravity.loader import DataError
-from antigravity.models import Concept, ConceptResult, GradeResult, Question, Verdict
+from nlp_grade_helper.loader import DataError
+from nlp_grade_helper.models import Concept, ConceptResult, GradeResult, Question, Verdict
 
 PUSH = Concept("c1", "Push adds an element.", 3)
 POP = Concept("c2", "Pop removes an element.", 2)

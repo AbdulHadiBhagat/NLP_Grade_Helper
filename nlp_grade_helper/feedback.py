@@ -1,8 +1,8 @@
 """Student feedback from the grader's results.
 
-    python -m antigravity.feedback --questions q.json --answers a.csv \\
+    python -m nlp_grade_helper.feedback --questions q.json --answers a.csv \\
         --evidence e.json --settings s.json --out feedback.csv [--bank bank.json]
-    python -m antigravity.feedback --questions q.json --make-bank bank.json
+    python -m nlp_grade_helper.feedback --questions q.json --make-bank bank.json
 
 An LLM writes two sentences per rubric concept, kept in a "bank" that a teacher
 can review and edit. It never sees student answers, so an answer cannot steer it

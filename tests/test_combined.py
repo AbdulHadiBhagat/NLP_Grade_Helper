@@ -4,13 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from antigravity.combined import Calibration, combined_grade, features, fit, is_unrelated
-from antigravity.evaluate import combined_grades
-from antigravity.evidence import collect, load, save
-from antigravity.grader import NliScore
-from antigravity.loader import DataError
-from antigravity.models import Answer, Concept, Question, Verdict
-from antigravity.overlap import overlap, shares_no_words
+from nlp_grade_helper.combined import Calibration, combined_grade, features, fit, is_unrelated
+from nlp_grade_helper.evaluate import combined_grades
+from nlp_grade_helper.evidence import collect, load, save
+from nlp_grade_helper.grader import NliScore
+from nlp_grade_helper.loader import DataError
+from nlp_grade_helper.models import Answer, Concept, Question, Verdict
+from nlp_grade_helper.overlap import overlap, shares_no_words
 
 QUESTION = Question(
     "q1",

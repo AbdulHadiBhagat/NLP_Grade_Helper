@@ -2,8 +2,8 @@
 
 import unittest
 
-from antigravity.grader import NliScore, nli_evidence, strict_grade
-from antigravity.models import Answer, Concept, Question, Verdict
+from nlp_grade_helper.grader import NliScore, nli_evidence, strict_grade
+from nlp_grade_helper.models import Answer, Concept, Question, Verdict
 
 QUESTION = Question("q1", "question", "", (Concept("c1", "the concept", 2),))
 

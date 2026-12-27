@@ -10,13 +10,13 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from antigravity import teacher
-from antigravity.combined import Calibration
-from antigravity.evaluate import Settings
-from antigravity.evidence import collect, save
-from antigravity.grader import NliScore
-from antigravity.loader import load_answers, load_questions
-from antigravity.review import CLEAR, LOW, MISMATCH, UNRELATED
+from nlp_grade_helper import teacher
+from nlp_grade_helper.combined import Calibration
+from nlp_grade_helper.evaluate import Settings
+from nlp_grade_helper.evidence import collect, save
+from nlp_grade_helper.grader import NliScore
+from nlp_grade_helper.loader import load_answers, load_questions
+from nlp_grade_helper.review import CLEAR, LOW, MISMATCH, UNRELATED
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = [

@@ -4,11 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from antigravity.baselines import best_matches, tfidf_similarity
-from antigravity.evaluate import Settings, combined_grades, constant_grades
-from antigravity.evidence import collect
-from antigravity.grader import NliScore
-from antigravity.models import Answer, Concept, Question
+from nlp_grade_helper.baselines import best_matches, tfidf_similarity
+from nlp_grade_helper.evaluate import Settings, combined_grades, constant_grades
+from nlp_grade_helper.evidence import collect
+from nlp_grade_helper.grader import NliScore
+from nlp_grade_helper.models import Answer, Concept, Question
 
 QUESTIONS = {
     q: Question(q, "Which?", word, (Concept("c1", word, 5),))

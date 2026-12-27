@@ -2,10 +2,10 @@
 
 import unittest
 
-from antigravity.baselines import best_matches, grade, tfidf_similarity
-from antigravity.evaluate import cross_validated_grades, metrics, quadratic_kappa
-from antigravity.models import Answer, Concept, Question, Verdict
-from antigravity.text import split_sentences
+from nlp_grade_helper.baselines import best_matches, grade, tfidf_similarity
+from nlp_grade_helper.evaluate import cross_validated_grades, metrics, quadratic_kappa
+from nlp_grade_helper.models import Answer, Concept, Question, Verdict
+from nlp_grade_helper.text import split_sentences
 
 QUESTION = Question(
     "q1",

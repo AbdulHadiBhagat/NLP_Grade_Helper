@@ -1,7 +1,7 @@
 import unittest
 
-from antigravity.labels import choose, rows, unused
-from antigravity.models import Answer, Concept, Question
+from nlp_grade_helper.labels import choose, rows, unused
+from nlp_grade_helper.models import Answer, Concept, Question
 
 
 def answers(count):

@@ -1,6 +1,6 @@
 """Convert the Mohler short answer dataset into our input formats.
 
-    python -m antigravity.mohler
+    python -m nlp_grade_helper.mohler
 
 The first run writes a blank rubric file and a reference sheet to write it
 from. Later runs convert every question whose rubric is filled in, into
@@ -192,7 +192,7 @@ def main() -> None:
         # The evaluation tunes baseline thresholds on other questions.
         if counts[args.zip] < 2:
             raise SystemExit(f"fill in rubrics for at least 2 {args.zip} questions first")
-        target = ROOT / f"antigravity-mohler-{args.zip}.zip"
+        target = ROOT / f"nlp_grade_helper-mohler-{args.zip}.zip"
         pack(args.output, args.zip, target)
         print(f"packed for Colab: {target}")
 

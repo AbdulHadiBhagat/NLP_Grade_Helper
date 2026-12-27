@@ -1,7 +1,7 @@
 """Compare graders against human scores.
 
-    python -m antigravity.evaluate
-    python -m antigravity.evaluate --questions q.json --answers a.csv --details
+    python -m nlp_grade_helper.evaluate
+    python -m nlp_grade_helper.evaluate --questions q.json --answers a.csv --details
 
 With --save-evidence the model outputs are written to a file, and --evidence
 reads them back, so graders can be compared without running the models.

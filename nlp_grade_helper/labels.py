@@ -1,7 +1,7 @@
 """Make a blank sheet for labelling concept verdicts by hand.
 
-    python -m antigravity.labels           # 40 answers
-    python -m antigravity.labels --check   # 20 other answers, to check the first
+    python -m nlp_grade_helper.labels           # 40 answers
+    python -m nlp_grade_helper.labels --check   # 20 other answers, to check the first
 
 Uses dev answers only. The sheet leaves out human marks and the grader's own
 verdicts, so neither can influence the person labelling.

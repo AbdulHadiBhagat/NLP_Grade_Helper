@@ -5,8 +5,8 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from antigravity.loader import DataError, load_answers, load_questions
-from antigravity.mohler import (
+from nlp_grade_helper.loader import DataError, load_answers, load_questions
+from nlp_grade_helper.mohler import (
     assign_splits,
     clean,
     convert,

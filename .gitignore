@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .env
-antigravity-*.zip
+nlp_grade_helper-*.zip
 # Real student data stays out of the repository.
 data/private/
 # Model outputs quote student answers.

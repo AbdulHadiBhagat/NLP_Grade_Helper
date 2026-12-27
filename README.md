@@ -1,6 +1,7 @@
-# Anti-Gravity
+# NLP_Grade_Helper
 
-Semantic assessment of free-text exam answers against a weighted rubric.
+Semantic assessment of free-text exam answers against a weighted rubric. This
+project was called Anti-Gravity in its proposal and in commits up to `7b0062c`.
 
 ## Setup
 
@@ -10,7 +11,7 @@ Needs Python 3.10 or newer. Run these from the project folder:
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m unittest discover -s tests -t .
-.venv\Scripts\python -m antigravity.evaluate
+.venv\Scripts\python -m nlp_grade_helper.evaluate
 ```
 
 On Windows with Smart App Control on, libraries the embedding baseline needs
@@ -18,7 +19,7 @@ are blocked. The evaluation then reports the TF-IDF baseline only.
 
 ## NLI verdicts
 
-`antigravity/grader.py` picks the sentences closest to each concept, asks an NLI
+`nlp_grade_helper/grader.py` picks the sentences closest to each concept, asks an NLI
 model (`cross-encoder/nli-deberta-v3-base`) whether they support or contradict
 it. Run it with `notebooks/phase2_grader.ipynb`.
 
@@ -42,23 +43,23 @@ ACL 2011). It is not stored in this repository.
 1. Download `ShortAnswerGrading_v2.0.zip` from
    <https://web.eecs.umich.edu/~mihalcea/downloads.html> and unpack it into
    `data/private/mohler/extracted/`.
-2. Run `python -m antigravity.mohler`. It writes
+2. Run `python -m nlp_grade_helper.mohler`. It writes
    `data/private/mohler/rubric_reference.txt` (20 questions with reference
    answers).
 3. Fill in `data/rubrics/mohler.csv`: one row per concept, with weights adding
    up to 5 for each question. Add rows as needed. Write rubrics from the
    question and reference answer only, not from student answers.
-4. Run `python -m antigravity.mohler` again. It writes `dev/` and `test/` under
+4. Run `python -m nlp_grade_helper.mohler` again. It writes `dev/` and `test/` under
    `data/private/mohler/converted/`.
 
 Improve the grader on `dev` only. Run `test` once, for the final results.
 
-To run on Colab, pack a split with `python -m antigravity.mohler --zip dev` and
+To run on Colab, pack a split with `python -m nlp_grade_helper.mohler --zip dev` and
 upload it in the last cell of `notebooks/phase2_grader.ipynb`. Each split needs
 rubrics for at least 2 questions.
 
 ```
-python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv
+python -m nlp_grade_helper.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv
 ```
 
 ### First results on Mohler `dev`
@@ -106,7 +107,7 @@ zero, which is wrong for some paraphrases.
 
 ### Labelling concept verdicts
 
-`python -m antigravity.labels` writes `data/private/mohler/verdict_labels.xlsx`
+`python -m nlp_grade_helper.labels` writes `data/private/mohler/verdict_labels.xlsx`
 with 40 `dev` answers. Each row shows the question, reference answer, student
 answer and concept. Fill in `label` for each concept, reading the answer as a
 reply to the question:
@@ -123,7 +124,7 @@ the cutoff for `present`: 1% instead of 50%. On questions left out of that
 choice, present-or-not agreed with the AI labels for 58 of 64 concepts, up from
 51. This is not an accuracy figure.
 
-`python -m antigravity.labels --check` makes a sheet of 20 other answers, which
+`python -m nlp_grade_helper.labels --check` makes a sheet of 20 other answers, which
 one team member labelled by hand. Nothing was tuned on these labels. One of the
 32 concepts was left blank. Present or not, compared with that person:
 
@@ -148,7 +149,7 @@ run applies that file unchanged, so test marks cannot influence the scores.
 After changing the grader or a rubric, make the file again:
 
 ```
-python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --save-settings data/calibration/mohler.json
+python -m nlp_grade_helper.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --save-settings data/calibration/mohler.json
 ```
 
 To compare graders on a PC that cannot run the models, add
@@ -171,7 +172,8 @@ questions that were never used for tuning. Do not tune on these results.
 - The combined grader does **not** have the lowest error. It is level with
   giving everyone the same score, and the embedding baseline is lower. On `dev`
   its MAE was 0.116.
-- It is the best at telling stronger answers from weaker ones (Pearson and QWK).
+- It has the highest Pearson and QWK, but its lead in Pearson over plain word
+  overlap could be chance (95% interval -0.13 to 0.24).
 - The test answers were marked higher: 66% got full marks, against 38% on `dev`.
   The embedding baseline gives full marks to 95% of answers, which suits that.
   On the 37 answers with 3 marks or fewer, its MAE is 0.438, against 0.208 for
@@ -186,7 +188,7 @@ Review flags covered 88 answers (31%) and 55 of the 78 marks that were more than
 
 | Group | Answers | Predicted within 1 mark | Actual |
 |---|---|---|---|
-| No clear link to the question | 10 | 39% | 30% |
+| No clear link to the question | 10 | 38% | 30% |
 | Low score | 63 | 62% | 40% |
 | Good score but no rubric point found | 15 | 66% | 33% |
 | Not flagged | 197 | 90% | 88% |
@@ -196,7 +198,7 @@ predicted.
 
 ## Feedback
 
-`antigravity/feedback.py` turns verdicts into feedback: what the student did
+`nlp_grade_helper/feedback.py` turns verdicts into feedback: what the student did
 well, with a quote from their answer, and which points to check. An LLM words
 two sentences per rubric concept with `notebooks/phase3_feedback.ipynb`, which
 tries two models so the better one can be chosen. They never see student
@@ -205,7 +207,7 @@ sentences are saved in `data/feedback/`, where a person must review them before
 use.
 
 ```
-python -m antigravity.feedback --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --settings data/calibration/mohler.json --out data/private/mohler/feedback-dev.csv
+python -m nlp_grade_helper.feedback --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --settings data/calibration/mohler.json --out data/private/mohler/feedback-dev.csv
 ```
 
 Add `--bank` with a reviewed file, such as
@@ -216,7 +218,7 @@ question get a note that a teacher should look at them.
 
 ## Review flags
 
-`antigravity/review.py` flags marks a teacher should check. Confidence is the
+`nlp_grade_helper/review.py` flags marks a teacher should check. Confidence is the
 share of similar `dev` answers whose mark was within 1 of 5 of the human mark.
 Results on `dev`, with scores and confidence tuned without each question:
 
@@ -262,7 +264,7 @@ To open other files, add options after `--`, for example
 
 1. Build the upload file: `python scripts/make_colab_zip.py`
 2. In Colab, choose File > Upload notebook and pick `notebooks/phase1_baselines.ipynb`.
-3. Run the cells in order, uploading `antigravity-colab.zip` when asked.
+3. Run the cells in order, uploading `nlp_grade_helper-colab.zip` when asked.
 
 Rebuild the zip after changing code. Do not upload real student answers.
 
@@ -283,21 +285,21 @@ works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
 
 | Path | Contents |
 |---|---|
-| `antigravity/models.py` | Shared data types, including the grader's output |
-| `antigravity/loader.py` | Reads and validates input files |
-| `antigravity/text.py` | Sentence splitting |
-| `antigravity/baselines.py` | TF-IDF and embedding graders |
-| `antigravity/grader.py` | NLI verdicts per concept |
-| `antigravity/overlap.py` | Word overlap that ignores question words |
-| `antigravity/evidence.py` | Saves and reloads model outputs |
-| `antigravity/combined.py` | Partial-credit scoring |
-| `antigravity/feedback.py` | Student feedback |
-| `antigravity/review.py` | Confidence and flags for teacher review |
-| `antigravity/teacher.py` | Saves teacher decisions and exports final marks |
+| `nlp_grade_helper/models.py` | Shared data types, including the grader's output |
+| `nlp_grade_helper/loader.py` | Reads and validates input files |
+| `nlp_grade_helper/text.py` | Sentence splitting |
+| `nlp_grade_helper/baselines.py` | TF-IDF and embedding graders |
+| `nlp_grade_helper/grader.py` | NLI verdicts per concept |
+| `nlp_grade_helper/overlap.py` | Word overlap that ignores question words |
+| `nlp_grade_helper/evidence.py` | Saves and reloads model outputs |
+| `nlp_grade_helper/combined.py` | Partial-credit scoring |
+| `nlp_grade_helper/feedback.py` | Student feedback |
+| `nlp_grade_helper/review.py` | Confidence and flags for teacher review |
+| `nlp_grade_helper/teacher.py` | Saves teacher decisions and exports final marks |
 | `dashboard.py` | Teacher dashboard (Streamlit) |
-| `antigravity/labels.py` | Sheets for labelling verdicts by hand |
-| `antigravity/mohler.py` | Converts the Mohler dataset |
-| `antigravity/evaluate.py` | Scores graders against human marks |
+| `nlp_grade_helper/labels.py` | Sheets for labelling verdicts by hand |
+| `nlp_grade_helper/mohler.py` | Converts the Mohler dataset |
+| `nlp_grade_helper/evaluate.py` | Scores graders against human marks |
 | `data/sample/` | Small hand-written dataset |
 | `tests/` | Unit tests |
 

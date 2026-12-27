@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from antigravity.loader import DataError, load_answers, load_questions
-from antigravity.models import Verdict
+from nlp_grade_helper.loader import DataError, load_answers, load_questions
+from nlp_grade_helper.models import Verdict
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample"
 HEADER = "question_id,student_id,answer,human_score,concept_labels\n"

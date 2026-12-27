@@ -1,7 +1,7 @@
 import unittest
 
-from antigravity.models import Answer, ConceptResult, GradeResult, Verdict
-from antigravity.review import (
+from nlp_grade_helper.models import Answer, ConceptResult, GradeResult, Verdict
+from nlp_grade_helper.review import (
     CLEAR,
     LOW,
     MISMATCH,
