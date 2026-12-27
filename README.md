@@ -180,6 +180,28 @@ The evaluation prints this table. The feedback CSV has `needs_review`,
 `review_reason` and `confidence` columns for the teacher. Add
 `--review-below 0.65` to flag only low scores and answers with no clear link.
 
+## Dashboard
+
+```
+.venv\Scripts\python -m pip install -r requirements-dashboard.txt
+.venv\Scripts\python -m streamlit run dashboard.py
+```
+
+A teacher goes through the flagged answers, accepts or corrects each mark, edits
+the feedback and exports a CSV. It shows answers that were already graded; new
+answers need a Colab run first. Only this PC can open it.
+
+- Decisions are saved in `data/private/mohler/decisions-dev.json`. The grader's
+  marks are never changed.
+- The human marks in the dataset are not shown, so they cannot influence the
+  teacher.
+- In the export, flagged answers nobody has reviewed have no mark or feedback.
+- Edits are kept only after Save. Moving to another answer drops them.
+- A decision is ignored, with a warning, if the answer or rubric changes later.
+
+To open other files, add options after `--`, for example
+`streamlit run dashboard.py -- --answers a.csv --decisions decisions.json`.
+
 ## Running on Google Colab
 
 1. Build the upload file: `python scripts/make_colab_zip.py`
@@ -215,6 +237,8 @@ works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
 | `antigravity/combined.py` | Partial-credit scoring |
 | `antigravity/feedback.py` | Student feedback |
 | `antigravity/review.py` | Confidence and flags for teacher review |
+| `antigravity/teacher.py` | Saves teacher decisions and exports final marks |
+| `dashboard.py` | Teacher dashboard (Streamlit) |
 | `antigravity/labels.py` | Sheets for labelling verdicts by hand |
 | `antigravity/mohler.py` | Converts the Mohler dataset |
 | `antigravity/evaluate.py` | Scores graders against human marks |

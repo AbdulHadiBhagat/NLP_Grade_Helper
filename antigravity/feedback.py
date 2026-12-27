@@ -180,14 +180,13 @@ def load_bank(path, questions: dict[str, Question]) -> Bank:
     return bank
 
 
-def write_feedback(
-    question: Question, result: GradeResult, unrelated: bool, bank: Bank | None = None
-) -> str:
-    if unrelated:
-        return (
-            "We could not connect your answer to the question, so a teacher "
-            "should look at it."
-        )
+def rounded(score: float) -> float:
+    """Half marks, like the human graders: finer steps would look too certain."""
+    return round(score * 2) / 2
+
+
+def feedback_body(question: Question, result: GradeResult, bank: Bank | None = None) -> str:
+    """The points covered and the points to check, without the score."""
     covered, check = [], []
     for concept, item in zip(question.concepts, result.concepts, strict=True):
         wording = bank[question.id][concept.id] if bank else plain_wording(concept)
@@ -198,9 +197,7 @@ def write_feedback(
             covered.append(line)
         else:
             check.append(f"- {wording.check}")
-    # Half marks, like the human graders: finer steps would look too certain.
-    score = round(result.score * 2) / 2
-    parts = [f"Estimated score: {score:g} out of {result.max_score:g}"]
+    parts = []
     if covered:
         parts.append("What you did well:\n" + "\n".join(covered))
     if check:
@@ -208,6 +205,18 @@ def write_feedback(
     else:
         parts.append("We found every key point in your answer.")
     return "\n\n".join(parts)
+
+
+def write_feedback(
+    question: Question, result: GradeResult, unrelated: bool, bank: Bank | None = None
+) -> str:
+    if unrelated:
+        return (
+            "We could not connect your answer to the question, so a teacher "
+            "should look at it."
+        )
+    score = f"Estimated score: {rounded(result.score):g} out of {result.max_score:g}"
+    return f"{score}\n\n{feedback_body(question, result, bank)}"
 
 
 def local_llm(model_name: str = LLM_MODEL) -> Llm:

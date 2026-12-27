@@ -1,0 +1,2 @@
+# Only for dashboard.py. Kept apart so Colab does not install it.
+streamlit>=1.60,<2
