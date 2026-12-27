@@ -21,7 +21,8 @@ RELATED = 0.3
 
 
 # The NLI model rates loosely worded but correct answers very low. Chosen on 64
-# AI-labelled dev concepts with nli-deberta-v3-base; not yet checked by hand.
+# AI-labelled dev concepts with nli-deberta-v3-base. On 31 other concepts it
+# agreed with a person on 21; see the README.
 PRESENT_AT = 0.01
 
 

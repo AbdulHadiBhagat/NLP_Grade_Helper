@@ -121,9 +121,25 @@ looking at the first one. Do not look up human marks or the grader's verdicts.
 The first 40 answers were labelled by an AI tool, so they were used only to pick
 the cutoff for `present`: 1% instead of 50%. On questions left out of that
 choice, present-or-not agreed with the AI labels for 58 of 64 concepts, up from
-51. This is not an accuracy figure. `python -m antigravity.labels --check` makes
-a sheet of 20 other answers for people to label by hand, which will give one.
-`contradicted` is unreliable and should not be quoted to students.
+51. This is not an accuracy figure.
+
+`python -m antigravity.labels --check` makes a sheet of 20 other answers, which
+one team member labelled by hand. Nothing was tuned on these labels. One of the
+32 concepts was left blank. Present or not, compared with that person:
+
+| | Agreement | Kappa |
+|---|---|---|
+| **Grader** | **21 of 31 (68%)** | **0.36** |
+| AI labels for the same concepts | 19 of 31 (61%) | 0.20 |
+| Always `present` | 21 of 31 (68%) | 0.00 |
+
+- The person agreed with 13 of the 15 concepts the grader called `present`, but
+  with only 8 of the 16 it did not. Feedback therefore asks students to check a
+  point and never says they missed it.
+- The sample is small: the 95% interval is roughly 50% to 81%.
+- There was one labeller, who was unsure of some labels, so agreement between
+  people is not known. No labels were changed after seeing the grader's verdicts.
+- `contradicted` is unreliable and should not be quoted to students.
 
 ### Final test
 
