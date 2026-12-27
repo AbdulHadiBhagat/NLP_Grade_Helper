@@ -75,6 +75,10 @@ def save(path, questions, answers, evidence: Sequence[Evidence], model: str) -> 
     Path(path).write_text(json.dumps(data), encoding="utf-8")
 
 
+def model_used(path) -> str:
+    return json.loads(Path(path).read_text(encoding="utf-8"))["nli_model"]
+
+
 def load(path, questions, answers) -> list[Evidence]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data["fingerprint"] != _fingerprint(questions, answers):

@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE = ["antigravity/*.py", "tests/*.py", "data/sample/*", "requirements.txt"]
+INCLUDE = ["antigravity/*.py", "tests/*.py", "data/sample/*", "data/calibration/*.json", "requirements.txt"]
 TARGET = ROOT / "antigravity-colab.zip"
 
 with zipfile.ZipFile(TARGET, "w", zipfile.ZIP_DEFLATED) as archive:

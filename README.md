@@ -63,7 +63,8 @@ python -m antigravity.evaluate --questions data/private/mohler/converted/dev/que
 
 ### First results on Mohler `dev`
 
-283 answers to 10 questions, with AI-drafted rubrics not yet reviewed.
+283 answers to 10 questions, with rubrics drafted by AI and
+reviewed by a team member.
 
 | Grader | MAE | Pearson | QWK |
 |---|---|---|---|
@@ -102,6 +103,16 @@ still too strict to quote in student feedback.
 
 Without models, an answer that shares no words with the question or rubric gets
 zero, which is wrong for some paraphrases.
+
+### Final test
+
+Everything tuned on `dev` is saved in `data/calibration/mohler.json`. The test
+run applies that file unchanged, so test marks cannot influence the scores.
+After changing the grader or a rubric, make the file again:
+
+```
+python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --save-settings data/calibration/mohler.json
+```
 
 To compare graders on a PC that cannot run the models, add
 `--evidence data/private/mohler/evidence-dev-base.json` to the evaluation.

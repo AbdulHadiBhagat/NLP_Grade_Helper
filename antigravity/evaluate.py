@@ -7,11 +7,15 @@ With --save-evidence the model outputs are written to a file, and --evidence
 reads them back, so graders can be compared without running the models.
 
 Anything tuned (thresholds, calibration) is tuned on the *other* questions, so
-no answer influences how its own question is graded.
+no answer influences how its own question is graded. For the final test,
+--save-settings tunes everything on dev once, and --settings applies that file
+to the test answers unchanged.
 """
 
 import argparse
+import json
 from collections.abc import Sequence
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import correlation, fmean, median
 
@@ -22,8 +26,8 @@ from .baselines import (
     grade,
     tfidf_similarity,
 )
-from .combined import combined_grade, features, fit, is_unrelated
-from .evidence import Evidence, collect, load, save
+from .combined import Calibration, combined_grade, features, fit, is_unrelated
+from .evidence import Evidence, collect, load, model_used, save
 from .grader import NLI_MODEL, cross_encoder_nli, strict_grade
 from .loader import load_answers, load_questions
 from .models import Answer, GradeResult, Question, Verdict
@@ -49,28 +53,73 @@ def cross_validated_grades(
     return threshold_grades(questions, answers, matches)
 
 
+def tune_threshold(
+    questions: dict[str, Question],
+    answers: Sequence[Answer],
+    matches: Sequence[Sequence[tuple[float, str]]],
+) -> float:
+    """The threshold with the lowest total error."""
+
+    def error(threshold: float) -> float:
+        total = 0.0
+        for answer, match in zip(answers, matches):
+            result = grade(questions[answer.question_id], answer, match, threshold)
+            total += abs(result.score - answer.human_score) / result.max_score
+        return total
+
+    return min(THRESHOLDS, key=error)
+
+
+def calibrate(
+    questions: dict[str, Question],
+    answers: Sequence[Answer],
+    evidence: Sequence[Evidence],
+    use_models: bool,
+) -> Calibration:
+    # Unrelated answers always get zero, so they must not lower the base.
+    pairs = [
+        (a, e) for a, e in zip(answers, evidence) if not is_unrelated(e, use_models)
+    ]
+    return fit(
+        [features(questions[a.question_id], e, use_models) for a, e in pairs],
+        [a.human_score / questions[a.question_id].max_score for a, _ in pairs],
+    )
+
+
+def median_share(
+    questions: dict[str, Question], answers: Sequence[Answer]
+) -> float:
+    return median(a.human_score / questions[a.question_id].max_score for a in answers)
+
+
+def _per_question(answers: Sequence[Answer], fixed, tune) -> dict:
+    """The fixed setting, or one tuned without each question in turn."""
+    check_answers(answers)
+    return {
+        held_out: fixed
+        if fixed is not None
+        else tune([i for i, a in enumerate(answers) if a.question_id != held_out])
+        for held_out in {a.question_id for a in answers}
+    }
+
+
 def threshold_grades(
     questions: dict[str, Question],
     answers: Sequence[Answer],
     matches: Sequence[Sequence[tuple[float, str]]],
+    threshold: float | None = None,
 ) -> list[GradeResult]:
-    check_answers(answers)
-
-    def run(index: int, threshold: float) -> GradeResult:
-        answer = answers[index]
-        return grade(questions[answer.question_id], answer, matches[index], threshold)
-
-    def error(index: int, threshold: float) -> float:
-        result = run(index, threshold)
-        return abs(result.score - answers[index].human_score) / result.max_score
-
-    thresholds = {}
-    for held_out in {a.question_id for a in answers}:
-        train = [i for i, a in enumerate(answers) if a.question_id != held_out]
-        thresholds[held_out] = min(
-            THRESHOLDS, key=lambda t: sum(error(i, t) for i in train)
-        )
-    return [run(i, thresholds[a.question_id]) for i, a in enumerate(answers)]
+    chosen = _per_question(
+        answers,
+        threshold,
+        lambda rows: tune_threshold(
+            questions, [answers[i] for i in rows], [matches[i] for i in rows]
+        ),
+    )
+    return [
+        grade(questions[a.question_id], a, m, chosen[a.question_id])
+        for a, m in zip(answers, matches)
+    ]
 
 
 def combined_grades(
@@ -78,56 +127,86 @@ def combined_grades(
     answers: Sequence[Answer],
     evidence: Sequence[Evidence],
     use_models: bool,
+    calibration: Calibration | None = None,
 ) -> list[GradeResult]:
-    """Partial-credit grades, leaving each question out of calibration."""
-    check_answers(answers)
-    rows = [
-        features(questions[a.question_id], e, use_models)
-        for a, e in zip(answers, evidence)
-    ]
-    calibrations = {}
-    for held_out in {a.question_id for a in answers}:
-        # Unrelated answers always get zero, so they must not lower the base.
-        train = [
-            i
-            for i, a in enumerate(answers)
-            if a.question_id != held_out and not is_unrelated(evidence[i], use_models)
-        ]
-        calibrations[held_out] = fit(
-            [rows[i] for i in train],
-            [
-                answers[i].human_score / questions[answers[i].question_id].max_score
-                for i in train
-            ],
-        )
+    chosen = _per_question(
+        answers,
+        calibration,
+        lambda rows: calibrate(
+            questions,
+            [answers[i] for i in rows],
+            [evidence[i] for i in rows],
+            use_models,
+        ),
+    )
     return [
         combined_grade(
-            questions[a.question_id], a, e, calibrations[a.question_id], use_models
+            questions[a.question_id], a, e, chosen[a.question_id], use_models
         )
         for a, e in zip(answers, evidence)
     ]
 
 
 def constant_grades(
-    questions: dict[str, Question], answers: Sequence[Answer]
+    questions: dict[str, Question],
+    answers: Sequence[Answer],
+    share: float | None = None,
 ) -> list[GradeResult]:
-    """Ignore the answer and give the median mark of the other questions."""
-    check_answers(answers)
-    results = []
-    for answer in answers:
-        question = questions[answer.question_id]
-        share = median(
-            a.human_score / questions[a.question_id].max_score
-            for a in answers
-            if a.question_id != answer.question_id
+    """Ignore the answer and give everyone the median mark."""
+    chosen = _per_question(
+        answers, share, lambda rows: median_share(questions, [answers[i] for i in rows])
+    )
+    return [
+        GradeResult(
+            question_id=a.question_id,
+            student_id=a.student_id,
+            score=chosen[a.question_id] * questions[a.question_id].max_score,
+            max_score=questions[a.question_id].max_score,
+            concepts=(),
+            confidence=0.0,
+            needs_review=True,
         )
-        results.append(
-            GradeResult(
-                question.id, answer.student_id, share * question.max_score,
-                question.max_score, (), 0.0, True,
-            )
+        for a in answers
+    ]
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Everything tuned on dev, saved so it can be applied unchanged to test."""
+
+    nli_model: str
+    median: float
+    tfidf_threshold: float
+    embedding_threshold: float
+    words: Calibration
+    combined: Calibration
+
+    @classmethod
+    def tune(cls, questions, answers, evidence, tfidf, model: str) -> "Settings":
+        check_answers(answers)
+        return cls(
+            nli_model=model,
+            median=median_share(questions, answers),
+            tfidf_threshold=tune_threshold(questions, answers, tfidf),
+            embedding_threshold=tune_threshold(
+                questions, answers, [e.similarity for e in evidence]
+            ),
+            words=calibrate(questions, answers, evidence, False),
+            combined=calibrate(questions, answers, evidence, True),
         )
-    return results
+
+    def save(self, path) -> None:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps(asdict(self), indent=2) + "\n"
+        Path(path).write_text(text, encoding="utf-8")
+
+    @classmethod
+    def load(cls, path) -> "Settings":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        for name in ("words", "combined"):
+            item = data[name]
+            data[name] = Calibration(item["base"], tuple(item["weights"]))
+        return cls(**data)
 
 
 def metrics(answers: Sequence[Answer], results: Sequence[GradeResult]) -> dict:
@@ -227,20 +306,42 @@ def main() -> None:
     parser.add_argument("--evidence", metavar="FILE", help="use saved model outputs")
     parser.add_argument("--show-errors", action="store_true")
     parser.add_argument("--details", action="store_true")
+    parser.add_argument("--save-settings", metavar="FILE", help="tune on these answers")
+    parser.add_argument("--settings", metavar="FILE", help="apply saved settings")
     args = parser.parse_args()
+    if args.save_settings and args.settings:
+        parser.error("use either --save-settings or --settings")
 
     questions = load_questions(args.questions)
     answers = load_answers(args.answers, questions)
     evidence = gather(questions, answers, args)
 
+    has_models = evidence[0].nli is not None
+    model = model_used(args.evidence) if args.evidence else args.nli_model
+    tfidf = [best_matches(questions[a.question_id], a, tfidf_similarity) for a in answers]
+
+    settings = Settings.load(args.settings) if args.settings else None
+    if settings and has_models and settings.nli_model != model:
+        raise SystemExit(f"settings are for {settings.nli_model}, not {model}")
+    if args.save_settings:
+        if not has_models:
+            raise SystemExit("no settings saved: they need the model outputs")
+        Settings.tune(questions, answers, evidence, tfidf, model).save(args.save_settings)
+
+    def saved(name):
+        return getattr(settings, name) if settings else None
+
     graded = {
-        "constant": constant_grades(questions, answers),
-        "tf-idf": cross_validated_grades(questions, answers, tfidf_similarity),
-        "words": combined_grades(questions, answers, evidence, use_models=False),
+        "constant": constant_grades(questions, answers, saved("median")),
+        "tf-idf": threshold_grades(questions, answers, tfidf, saved("tfidf_threshold")),
+        "words": combined_grades(questions, answers, evidence, False, saved("words")),
     }
-    if evidence[0].nli is not None:
+    if has_models:
         graded["embedding"] = threshold_grades(
-            questions, answers, [e.similarity for e in evidence]
+            questions,
+            answers,
+            [e.similarity for e in evidence],
+            saved("embedding_threshold"),
         )
         for name, field in (("nli", "nli_plain"), ("nli+question", "nli")):
             graded[name] = [
@@ -248,7 +349,7 @@ def main() -> None:
                 for a, e in zip(answers, evidence)
             ]
         graded["combined"] = combined_grades(
-            questions, answers, evidence, use_models=True
+            questions, answers, evidence, True, saved("combined")
         )
 
     print(f"{len(answers)} answers, {len(questions)} questions")
