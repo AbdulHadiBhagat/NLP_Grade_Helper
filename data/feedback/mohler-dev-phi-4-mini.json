@@ -1,0 +1,102 @@
+{
+  "8.3": {
+    "c1": {
+      "concept": "The top of the stack is kept toward the end of the array.",
+      "covered": "You mentioned that the top of the stack is kept toward the end of the array.",
+      "check": "Check whether your answer explains that the top of the stack is kept toward the end of the array."
+    },
+    "c2": {
+      "concept": "Push and pop add or remove elements at the end of the array.",
+      "covered": "You covered this point: Push and pop add or remove elements at the end of the array.",
+      "check": "Check whether you explained this point: Push and pop add or remove elements at the end of the array."
+    }
+  },
+  "11.2": {
+    "c1": {
+      "concept": "Private is an access specifier in a C++ class.",
+      "covered": "You correctly identified 'private' as an access specifier in a C++ class.",
+      "check": "Check whether your answer includes 'private' as an access specifier in a C++ class."
+    },
+    "c2": {
+      "concept": "Public is an access specifier in a C++ class.",
+      "covered": "You correctly identified 'public' as an access specifier in a C++ class definition.",
+      "check": "Check whether your answer includes 'public' as an access specifier in a C++ class definition."
+    }
+  },
+  "12.4": {
+    "c1": {
+      "concept": "Selection sort selects the minimum element and places it in the first position.",
+      "covered": "You correctly described that selection sort works by selecting the minimum element and placing it in the first position.",
+      "check": "Check whether your answer includes the process of selecting the minimum element and placing it in the first position in selection sort."
+    },
+    "c2": {
+      "concept": "Selection sort repeats the selection on the rest of the array to fill the following positions.",
+      "covered": "You covered this point: Selection sort repeats the selection on the rest of the array to fill the following positions.",
+      "check": "Check whether you explained this point: Selection sort repeats the selection on the rest of the array to fill the following positions."
+    }
+  },
+  "2.7": {
+    "c1": {
+      "concept": "A header file stores the interface of a class.",
+      "covered": "Great job, you identified that a header file stores the interface of a class.",
+      "check": "Check whether your answer mentions that a header file stores the interface of a class."
+    },
+    "c2": {
+      "concept": "A header file declares the data members and member function prototypes.",
+      "covered": "You correctly identified that a header file declares the data members and member function prototypes.",
+      "check": "Check whether your answer mentions that a header file declares the data members and member function prototypes."
+    }
+  },
+  "8.4": {
+    "c1": {
+      "concept": "The top of the stack is the head of the linked list.",
+      "covered": "Great job, you identified that the top of the stack corresponds to the head of the linked list.",
+      "check": "Check whether your answer mentions that the top of the stack is represented by the head of the linked list."
+    },
+    "c2": {
+      "concept": "Push and pop add or remove elements at the beginning of the list.",
+      "covered": "You covered this point: Push and pop add or remove elements at the beginning of the list.",
+      "check": "Check whether you explained this point: Push and pop add or remove elements at the beginning of the list."
+    }
+  },
+  "7.2": {
+    "c1": {
+      "concept": "The length of a linked list can change.",
+      "covered": "You correctly identified that the length of a linked list can change.",
+      "check": "Check whether your answer mentions that the length of a linked list can change."
+    }
+  },
+  "12.8": {
+    "c1": {
+      "concept": "An Euler tour is a walk around the tree that starts at the root.",
+      "covered": "You correctly identified that an Euler tour is a walk around the tree that starts at the root.",
+      "check": "Check whether your answer explains that an Euler tour is a walk around the tree that starts at the root."
+    },
+    "c2": {
+      "concept": "Each node is visited three times: from the left, from below and from the right.",
+      "covered": "Great job, you described the Euler tour traversal of a tree as visiting each node three times: from the left, from below, and from the right.",
+      "check": "Check whether your answer mentions that each node is visited three times: from the left, from below, and from the right."
+    }
+  },
+  "4.2": {
+    "c1": {
+      "concept": "A character array string has a null character at its end.",
+      "covered": "You correctly identified that a character array string includes a null character at its end.",
+      "check": "Check whether your answer mentions the presence of a null character at the end of a character array string."
+    }
+  },
+  "9.6": {
+    "c1": {
+      "concept": "The stack operation that corresponds to enqueue is push.",
+      "covered": "Great job, you identified that the stack operation corresponding to enqueue is push.",
+      "check": "Check whether your answer mentions that push is the stack operation that corresponds to enqueue."
+    }
+  },
+  "4.5": {
+    "c1": {
+      "concept": "All dimensions except the first one must be specified.",
+      "covered": "You correctly stated that all dimensions except the first one need to be specified when passing a multi-dimensional array.",
+      "check": "Check whether your answer includes the information that all dimensions except the first one must be specified."
+    }
+  }
+}

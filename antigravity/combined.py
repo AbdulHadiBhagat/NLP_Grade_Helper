@@ -20,6 +20,11 @@ from .models import Answer, ConceptResult, GradeResult, Question, Verdict
 RELATED = 0.3
 
 
+# The NLI model rates loosely worded but correct answers very low. Chosen on 64
+# AI-labelled dev concepts with nli-deberta-v3-base; not yet checked by hand.
+PRESENT_AT = 0.01
+
+
 @dataclass(frozen=True)
 class Calibration:
     base: float
@@ -87,19 +92,26 @@ def combined_grade(
     use_models: bool,
 ) -> GradeResult:
     share = 0.0
-    if not is_unrelated(item, use_models):
+    unrelated = is_unrelated(item, use_models)
+    if not unrelated:
         values = features(question, item, use_models)
         share = calibration.base + sum(
             w * x for w, x in zip(calibration.weights, values, strict=True)
         )
-    if use_models:
-        verdicts = [judge(c.id, e) for c, e in zip(question.concepts, item.nli)]
+    if unrelated:
+        # NLI can call even "not answered" a contradiction.
+        verdicts = [ConceptResult(c.id, Verdict.MISSING) for c in question.concepts]
+    elif use_models:
+        verdicts = [
+            judge(c.id, e, present_at=PRESENT_AT)
+            for c, e in zip(question.concepts, item.nli)
+        ]
     else:
         verdicts = [
             ConceptResult(c.id, Verdict.PRESENT if o >= 0.5 else Verdict.MISSING)
             for c, o in zip(question.concepts, item.overlap)
         ]
-    # Confidence arrives in Phase 4. Until then every result needs review.
+    # review.py sets the confidence and decides who needs review.
     return GradeResult(
         question_id=question.id,
         student_id=answer.student_id,

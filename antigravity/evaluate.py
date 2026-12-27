@@ -31,6 +31,7 @@ from .evidence import Evidence, collect, load, model_used, save
 from .grader import NLI_MODEL, cross_encoder_nli, strict_grade
 from .loader import load_answers, load_questions
 from .models import Answer, GradeResult, Question, Verdict
+from .review import fit_confidence, is_close, with_review
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data" / "sample"
 THRESHOLDS = [step / 100 for step in range(5, 100, 5)]
@@ -170,6 +171,29 @@ def constant_grades(
     ]
 
 
+def reviewed_grades(
+    answers: Sequence[Answer],
+    evidence: Sequence[Evidence],
+    results: Sequence[GradeResult],
+    confidence: dict[str, float] | None = None,
+) -> list[GradeResult]:
+    """Combined grades with review flags."""
+    unrelated = [is_unrelated(e, True) for e in evidence]
+    chosen = _per_question(
+        answers,
+        confidence,
+        lambda rows: fit_confidence(
+            [answers[i] for i in rows],
+            [results[i] for i in rows],
+            [unrelated[i] for i in rows],
+        ),
+    )
+    return [
+        with_review(r, u, chosen[a.question_id])
+        for a, r, u in zip(answers, results, unrelated)
+    ]
+
+
 @dataclass(frozen=True)
 class Settings:
     """Everything tuned on dev, saved so it can be applied unchanged to test."""
@@ -180,6 +204,7 @@ class Settings:
     embedding_threshold: float
     words: Calibration
     combined: Calibration
+    confidence: dict[str, float]  # by reason for review
 
     @classmethod
     def tune(cls, questions, answers, evidence, tfidf, model: str) -> "Settings":
@@ -193,6 +218,11 @@ class Settings:
             ),
             words=calibrate(questions, answers, evidence, False),
             combined=calibrate(questions, answers, evidence, True),
+            confidence=fit_confidence(
+                answers,
+                combined_grades(questions, answers, evidence, True),
+                [is_unrelated(e, True) for e in evidence],
+            ),
         )
 
     def save(self, path) -> None:
@@ -279,6 +309,32 @@ def print_details(
         print(f"{question_id:<9} {human:>6.2f} " + " ".join(f"{s:>13.2f}" for s in shares))
 
 
+def print_review(answers: Sequence[Answer], results: Sequence[GradeResult]) -> None:
+    """How well the review flags find marks far from the human mark."""
+
+    def line(name, rows):
+        if rows:
+            close = fmean(is_close(a, r) for a, r in rows)
+            stated = fmean(r.confidence for _, r in rows)
+            m = fmean(abs(r.score - a.human_score) / r.max_score for a, r in rows)
+            print(f"{name:<38} {len(rows):>7} {stated:>10.2f} {close:>13.2f} {m:>6.3f}")
+
+    pairs = list(zip(answers, results))
+    flagged = [(a, r) for a, r in pairs if r.needs_review]
+    print("\nreview flags (combined):")
+    print(f"{'':<38} {'answers':>7} {'confidence':>10} {'within 1 of 5':>13} {'MAE':>6}")
+    for reason in sorted({r.review_reason for _, r in flagged}):
+        line(reason, [(a, r) for a, r in flagged if r.review_reason == reason])
+    line("all flagged", flagged)
+    line("not flagged", [(a, r) for a, r in pairs if not r.needs_review])
+    wrong = sum(not is_close(a, r) for a, r in pairs)
+    caught = sum(not is_close(a, r) for a, r in flagged)
+    print(
+        f"{len(flagged)} of {len(pairs)} answers flagged, "
+        f"with {caught} of the {wrong} marks that are further off"
+    )
+
+
 def gather(questions, answers, args) -> list[Evidence]:
     if args.evidence:
         return load(args.evidence, questions, answers)
@@ -363,6 +419,11 @@ def main() -> None:
         print(
             f"{name:<13} {m['mae']:>6.3f} {pearson:>8} {m['qwk']:>6.2f} "
             f"{m['verdicts_correct']:>17} {m['contradicted_accepted']:>22}"
+        )
+    if has_models:
+        print_review(
+            answers,
+            reviewed_grades(answers, evidence, graded["combined"], saved("confidence")),
         )
     if args.details:
         print_details(questions, answers, graded)

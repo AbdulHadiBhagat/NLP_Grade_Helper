@@ -9,7 +9,7 @@ from antigravity.evaluate import combined_grades
 from antigravity.evidence import collect, load, save
 from antigravity.grader import NliScore
 from antigravity.loader import DataError
-from antigravity.models import Answer, Concept, Question
+from antigravity.models import Answer, Concept, Question, Verdict
 from antigravity.overlap import overlap, shares_no_words
 
 QUESTION = Question(
@@ -62,6 +62,21 @@ class CombinedTests(unittest.TestCase):
                 item = collect(QUESTION, answer(text))
                 result = combined_grade(QUESTION, answer(text), item, calibration, False)
                 self.assertEqual(result.score, score)
+
+    def test_verdicts_are_lenient_but_not_for_unrelated_answers(self):
+        def verdict(text, model, scores):
+            item = collect(QUESTION, answer(text), model, lambda pairs: [scores] * len(pairs))
+            result = combined_grade(
+                QUESTION, answer(text), item, Calibration(0.5, (0.1,) * 4), True
+            )
+            return result.concepts[0].verdict
+
+        def far(left, right):
+            return [[0.1 for _ in right] for _ in left]
+
+        self.assertIs(verdict("push", similarity, NliScore(0.05, 0.0)), Verdict.PRESENT)
+        self.assertIs(verdict("push", similarity, NliScore(0.001, 0.0)), Verdict.MISSING)
+        self.assertIs(verdict("not answered", far, NliScore(0.0, 0.9)), Verdict.MISSING)
 
     def test_models_can_rescue_a_paraphrase(self):
         def far(left, right):

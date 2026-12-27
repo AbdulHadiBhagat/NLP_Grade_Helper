@@ -84,10 +84,15 @@ def nli_evidence(
     return evidence
 
 
-def judge(concept_id: str, item: NliEvidence, threshold: float = 0.5) -> ConceptResult:
-    if item.support >= threshold and item.support >= item.against:
+def judge(
+    concept_id: str,
+    item: NliEvidence,
+    present_at: float = 0.5,
+    contradicted_at: float = 0.5,
+) -> ConceptResult:
+    if item.support >= present_at and item.support >= item.against:
         return ConceptResult(concept_id, Verdict.PRESENT, item.support_quote)
-    if item.against >= threshold:
+    if item.against >= contradicted_at:
         return ConceptResult(concept_id, Verdict.CONTRADICTED, item.against_quote)
     return ConceptResult(concept_id, Verdict.MISSING)
 
@@ -104,7 +109,7 @@ def strict_grade(
         for c, r in zip(question.concepts, results)
         if r.verdict is Verdict.PRESENT
     )
-    # Confidence arrives in Phase 4. Until then every result needs review.
+    # This grader has no confidence estimate, so every result needs review.
     return GradeResult(
         question_id=question.id,
         student_id=answer.student_id,

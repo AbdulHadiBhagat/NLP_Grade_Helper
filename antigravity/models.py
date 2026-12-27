@@ -57,3 +57,4 @@ class GradeResult:
     confidence: float  # 0 to 1
     needs_review: bool
     feedback: str = ""
+    review_reason: str = ""

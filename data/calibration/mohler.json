@@ -18,5 +18,11 @@
       0.15500771832246657,
       0.22069616014659635
     ]
+  },
+  "confidence": {
+    "no clear link to the question": 0.385,
+    "low score": 0.62,
+    "good score but no rubric point found": 0.66,
+    "": 0.904
   }
 }

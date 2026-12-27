@@ -1,4 +1,6 @@
-# Needed only for the embedding and NLI graders. Everything else is standard library.
+# Needed for the embedding and NLI graders.
 sentence-transformers==6.3.0
 # Tokenizer support for the DeBERTa NLI model.
 sentencepiece
+# Needed for the labelling sheet.
+openpyxl

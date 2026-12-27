@@ -98,11 +98,32 @@ lower mean error than giving everyone the same score.
 | **Combined, base model** | **0.116** | **0.70** | **0.62** |
 
 The base model is now the default. The model, features and rules were chosen
-using `dev`, so expect somewhat worse results on `test`. Concept verdicts are
-still too strict to quote in student feedback.
+using `dev`, so expect somewhat worse results on `test`. Verdicts in the
+NLI-only rows use a 50% cutoff.
 
 Without models, an answer that shares no words with the question or rubric gets
 zero, which is wrong for some paraphrases.
+
+### Labelling concept verdicts
+
+`python -m antigravity.labels` writes `data/private/mohler/verdict_labels.xlsx`
+with 40 `dev` answers. Each row shows the question, reference answer, student
+answer and concept. Fill in `label` for each concept, reading the answer as a
+reply to the question:
+
+- `present`: the answer says it or clearly implies it, in any wording.
+- `missing`: the answer does not address it, or is too vague to tell.
+- `contradicted`: the answer says something that cannot be true if the concept is.
+
+Where `second_labeller` is set, that person fills in `second_label` without
+looking at the first one. Do not look up human marks or the grader's verdicts.
+
+The first 40 answers were labelled by an AI tool, so they were used only to pick
+the cutoff for `present`: 1% instead of 50%. On questions left out of that
+choice, present-or-not agreed with the AI labels for 58 of 64 concepts, up from
+51. This is not an accuracy figure. `python -m antigravity.labels --check` makes
+a sheet of 20 other answers for people to label by hand, which will give one.
+`contradicted` is unreliable and should not be quoted to students.
 
 ### Final test
 
@@ -116,6 +137,48 @@ python -m antigravity.evaluate --questions data/private/mohler/converted/dev/que
 
 To compare graders on a PC that cannot run the models, add
 `--evidence data/private/mohler/evidence-dev-base.json` to the evaluation.
+
+## Feedback
+
+`antigravity/feedback.py` turns verdicts into feedback: what the student did
+well, with a quote from their answer, and which points to check. An LLM words
+two sentences per rubric concept with `notebooks/phase3_feedback.ipynb`, which
+tries two models so the better one can be chosen. They never see student
+answers. Sentences that break a rule get one retry, then plain wording. The
+sentences are saved in `data/feedback/`, where a person must review them before
+use.
+
+```
+python -m antigravity.feedback --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv --evidence data/private/mohler/evidence-dev-base.json --settings data/calibration/mohler.json --out data/private/mohler/feedback-dev.csv
+```
+
+Add `--bank` with a reviewed file, such as
+`data/feedback/mohler-dev-phi-4-mini.json`, to use the LLM's wording. Without it,
+plain wording is used. Feedback never tells a student they were wrong, because
+the verdicts are not reliable enough. Answers with no visible link to the
+question get a note that a teacher should look at them.
+
+## Review flags
+
+`antigravity/review.py` flags marks a teacher should check. Confidence is the
+share of similar `dev` answers whose mark was within 1 of 5 of the human mark.
+Results on `dev`, with scores and confidence tuned without each question:
+
+| Group | Answers | Within 1 mark | MAE |
+|---|---|---|---|
+| No clear link to the question | 11 | 36% | 0.327 |
+| Low score (under 70%) | 77 | 62% | 0.158 |
+| Good score but no rubric point found | 51 | 67% | 0.151 |
+| **Not flagged** | **144** | **91%** | **0.065** |
+
+Flags cover 49% of the answers and 53 of the 66 marks that are further off. The
+groups and the 70% cutoff were chosen on `dev`, so expect somewhat worse results
+on `test`. `contradicted` verdicts and the NLI model's own certainty did not
+predict wrong marks, so they are not used.
+
+The evaluation prints this table. The feedback CSV has `needs_review`,
+`review_reason` and `confidence` columns for the teacher. Add
+`--review-below 0.65` to flag only low scores and answers with no clear link.
 
 ## Running on Google Colab
 
@@ -150,6 +213,9 @@ works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
 | `antigravity/overlap.py` | Word overlap that ignores question words |
 | `antigravity/evidence.py` | Saves and reloads model outputs |
 | `antigravity/combined.py` | Partial-credit scoring |
+| `antigravity/feedback.py` | Student feedback |
+| `antigravity/review.py` | Confidence and flags for teacher review |
+| `antigravity/labels.py` | Sheets for labelling verdicts by hand |
 | `antigravity/mohler.py` | Converts the Mohler dataset |
 | `antigravity/evaluate.py` | Scores graders against human marks |
 | `data/sample/` | Small hand-written dataset |
