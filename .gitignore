@@ -2,6 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 .env
-antigravity-colab.zip
+antigravity-*.zip
 # Real student data stays out of the repository.
 data/private/

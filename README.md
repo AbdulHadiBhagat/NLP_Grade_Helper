@@ -54,6 +54,10 @@ ACL 2011). It is not stored in this repository.
 
 Improve the grader on `dev` only. Run `test` once, for the final results.
 
+To run on Colab, pack a split with `python -m antigravity.mohler --zip dev` and
+upload it in the last cell of `notebooks/phase2_grader.ipynb`. Each split needs
+rubrics for at least 2 questions.
+
 ```
 python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv
 ```

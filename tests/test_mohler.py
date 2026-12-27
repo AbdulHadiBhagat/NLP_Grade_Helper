@@ -2,10 +2,18 @@
 
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from antigravity.loader import DataError, load_answers, load_questions
-from antigravity.mohler import assign_splits, clean, convert, read_rubrics, write_template
+from antigravity.mohler import (
+    assign_splits,
+    clean,
+    convert,
+    pack,
+    read_rubrics,
+    write_template,
+)
 
 IDS = ["1.1", "1.2", "2.1", "2.2"]
 
@@ -62,6 +70,16 @@ class MohlerTests(unittest.TestCase):
         first, second = load_answers(folder / "answers.csv", questions)
         self.assertEqual(first.text, "One ( a ) .\nTwo .")
         self.assertEqual((first.human_score, second.text), (3.5, ""))
+
+    def test_pack_holds_only_the_chosen_split(self):
+        self.write_rubrics("1.1,5,text")
+        convert(self.source, self.rubrics, self.root / "out")
+        pack(self.root / "out", "dev", self.root / "dev.zip")
+        with zipfile.ZipFile(self.root / "dev.zip") as archive:
+            self.assertEqual(
+                archive.namelist(),
+                ["mohler/dev/questions.json", "mohler/dev/answers.csv"],
+            )
 
     def test_bad_rubrics_are_rejected(self):
         for row in ["1.1,4,short of five", "1.1,five,text", "1.1,5,", "9.9,5,unknown"]:

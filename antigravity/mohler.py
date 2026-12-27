@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+import zipfile
 from pathlib import Path
 
 from .loader import DataError
@@ -157,11 +158,21 @@ def convert(source: Path, rubrics_path: Path, output: Path) -> dict[str, int]:
     return counts
 
 
+def pack(output: Path, split: str, target: Path) -> None:
+    """Zip one converted split for upload to Colab."""
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name in ("questions.json", "answers.csv"):
+            archive.write(output / split / name, f"mohler/{split}/{name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--rubrics", type=Path, default=RUBRICS)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument(
+        "--zip", choices=["dev", "test"], help="also pack one split for Colab"
+    )
     args = parser.parse_args()
 
     if not args.source.is_dir():
@@ -177,6 +188,13 @@ def main() -> None:
         print(f"no rubrics filled in yet: {args.rubrics}")
     else:
         print(f"converted {counts['dev']} dev and {counts['test']} test questions to {args.output}")
+    if args.zip:
+        # The evaluation tunes baseline thresholds on other questions.
+        if counts[args.zip] < 2:
+            raise SystemExit(f"fill in rubrics for at least 2 {args.zip} questions first")
+        target = ROOT / f"antigravity-mohler-{args.zip}.zip"
+        pack(args.output, args.zip, target)
+        print(f"packed for Colab: {target}")
 
 
 if __name__ == "__main__":
