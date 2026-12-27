@@ -1,21 +1,36 @@
 question_id,weight,concept
-8.3,,
-6.7,,
-11.2,,
-2.4,,
-12.4,,
-7.7,,
-2.7,,
-9.1,,
-8.4,,
-11.10,,
-7.2,,
-1.4,,
-12.8,,
-12.2,,
-4.2,,
-9.4,,
-9.6,,
-3.2,,
-4.5,,
-3.1,,
+8.3,3,The top of the stack is kept toward the end of the array.
+8.3,2,Push and pop add or remove elements at the end of the array.
+6.7,3,A function pointer holds a memory address.
+6.7,2,The address is where the code of a function is located.
+11.2,2.5,Private is an access specifier in a C++ class.
+11.2,2.5,Public is an access specifier in a C++ class.
+2.4,3,The compiler provides a default constructor if the class has no constructor.
+2.4,2,The compiler does not create a default constructor if the class defines a constructor.
+12.4,3,Selection sort selects the minimum element and places it in the first position.
+12.4,2,Selection sort repeats the selection on the rest of the array to fill the following positions.
+7.7,5,A doubly linked list needs extra memory to store the pointers to previous nodes.
+2.7,3,A header file stores the interface of a class.
+2.7,2,A header file declares the data members and member function prototypes.
+9.1,1,A queue is a data structure that stores elements.
+9.1,4,"A queue is first in, first out."
+8.4,3,The top of the stack is the head of the linked list.
+8.4,2,Push and pop add or remove elements at the beginning of the list.
+11.10,1,Merge sort splits the array into two halves.
+11.10,2,Merge sort sorts each of the two halves.
+11.10,2,Merge sort merges the sorted halves.
+7.2,5,The length of a linked list can change.
+1.4,5,A C++ program begins executing at the main function.
+12.8,2,An Euler tour is a walk around the tree that starts at the root.
+12.8,3,"Each node is visited three times: from the left, from below and from the right."
+12.2,2,The algorithm is implemented as a program.
+12.2,3,The actual running time of the program is measured.
+4.2,5,A character array string has a null character at its end.
+9.4,1.5,The rear of the queue is the tail of the linked list and the front is the head.
+9.4,1.75,Enqueue adds an element at the end of the list.
+9.4,1.75,Dequeue removes an element from the beginning of the list.
+9.6,5,The stack operation that corresponds to enqueue is push.
+3.2,5,Global variables have file scope.
+4.5,5,All dimensions except the first one must be specified.
+3.1,2.5,A function signature includes the name of the function.
+3.1,2.5,A function signature includes the types of the parameters.
