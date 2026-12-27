@@ -20,8 +20,43 @@ are blocked. The evaluation then reports the TF-IDF baseline only.
 
 `antigravity/grader.py` picks the sentences closest to each concept, asks an NLI
 model (`cross-encoder/nli-deberta-v3-small`) whether they support or contradict
-it, and adds up the weights of the supported concepts. It has not been run with
-the real model yet. Use `notebooks/phase2_grader.ipynb`.
+it, and adds up the weights of the supported concepts. Run it with
+`notebooks/phase2_grader.ipynb`.
+
+Results on the 12 sample answers (Colab):
+
+| Grader | MAE | Pearson | QWK | Verdicts correct | Contradicted concepts accepted |
+|---|---|---|---|---|---|
+| TF-IDF | 0.18 | 0.62 | 0.65 | 21 of 28 | 3 of 5 |
+| Embedding | 0.32 | 0.31 | 0.32 | 18 of 28 | 3 of 5 |
+| NLI | 0.13 | 0.88 | 0.73 | 21 of 28 | 0 of 5 |
+
+Known NLI errors: it misses some paraphrases ("UDP is lighter" for lower
+overhead) and sometimes reports a contradiction where the answer is correct or
+does not address the concept. Fix this before feedback quotes these verdicts.
+
+## Mohler dataset
+
+Human-graded computer science short answers (Mohler, Bunescu and Mihalcea,
+ACL 2011). It is not stored in this repository.
+
+1. Download `ShortAnswerGrading_v2.0.zip` from
+   <https://web.eecs.umich.edu/~mihalcea/downloads.html> and unpack it into
+   `data/private/mohler/extracted/`.
+2. Run `python -m antigravity.mohler`. It writes
+   `data/private/mohler/rubric_reference.txt` (20 questions with reference
+   answers).
+3. Fill in `data/rubrics/mohler.csv`: one row per concept, with weights adding
+   up to 5 for each question. Add rows as needed. Write rubrics from the
+   question and reference answer only, not from student answers.
+4. Run `python -m antigravity.mohler` again. It writes `dev/` and `test/` under
+   `data/private/mohler/converted/`.
+
+Improve the grader on `dev` only. Run `test` once, for the final results.
+
+```
+python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv
+```
 
 ## Running on Google Colab
 
