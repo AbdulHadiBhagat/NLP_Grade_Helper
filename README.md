@@ -154,6 +154,46 @@ python -m antigravity.evaluate --questions data/private/mohler/converted/dev/que
 To compare graders on a PC that cannot run the models, add
 `--evidence data/private/mohler/evidence-dev-base.json` to the evaluation.
 
+### Final results on `test`
+
+Run once, with the grader frozen at commit `8b9858a`: 285 answers to 10
+questions that were never used for tuning. Do not tune on these results.
+
+| Grader | MAE | Pearson | QWK | Within 1 mark of 5 |
+|---|---|---|---|---|
+| Same score for everyone (`dev` median) | 0.138 | n/a | 0.00 | 87% |
+| TF-IDF | 0.160 | 0.21 | 0.16 | |
+| Embedding | **0.101** | 0.43 | 0.38 | 82% |
+| Words | 0.186 | 0.53 | 0.35 | |
+| NLI verdicts only | 0.426 | 0.48 | 0.19 | |
+| **Combined** (the grader) | 0.139 | **0.59** | **0.50** | 73% |
+
+- The combined grader does **not** have the lowest error. It is level with
+  giving everyone the same score, and the embedding baseline is lower. On `dev`
+  its MAE was 0.116.
+- It is the best at telling stronger answers from weaker ones (Pearson and QWK).
+- The test answers were marked higher: 66% got full marks, against 38% on `dev`.
+  The embedding baseline gives full marks to 95% of answers, which suits that.
+  On the 37 answers with 3 marks or fewer, its MAE is 0.438, against 0.208 for
+  the combined grader.
+- The combined grader marks too low, by 0.095 of full marks on average.
+- 95% intervals, resampling questions and answers: combined MAE 0.102 to 0.177;
+  combined minus embedding MAE -0.003 to 0.077; combined Pearson 0.33 to 0.77;
+  combined minus embedding Pearson 0.03 to 0.39.
+
+Review flags covered 88 answers (31%) and 55 of the 78 marks that were more than
+1 mark off:
+
+| Group | Answers | Predicted within 1 mark | Actual |
+|---|---|---|---|
+| No clear link to the question | 10 | 39% | 30% |
+| Low score | 63 | 62% | 40% |
+| Good score but no rubric point found | 15 | 66% | 33% |
+| Not flagged | 197 | 90% | 88% |
+
+The confidence of unflagged marks held up. Flagged marks were less reliable than
+predicted.
+
 ## Feedback
 
 `antigravity/feedback.py` turns verdicts into feedback: what the student did

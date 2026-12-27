@@ -5,3 +5,5 @@ __pycache__/
 antigravity-*.zip
 # Real student data stays out of the repository.
 data/private/
+# Model outputs quote student answers.
+evidence-*.json
