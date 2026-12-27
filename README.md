@@ -16,14 +16,13 @@ python -m venv .venv
 On Windows with Smart App Control on, libraries the embedding baseline needs
 are blocked. The evaluation then reports the TF-IDF baseline only.
 
-## Core grader
+## NLI verdicts
 
 `antigravity/grader.py` picks the sentences closest to each concept, asks an NLI
-model (`cross-encoder/nli-deberta-v3-small`) whether they support or contradict
-it, and adds up the weights of the supported concepts. Run it with
-`notebooks/phase2_grader.ipynb`.
+model (`cross-encoder/nli-deberta-v3-base`) whether they support or contradict
+it. Run it with `notebooks/phase2_grader.ipynb`.
 
-Results on the 12 sample answers (Colab):
+First version, with the smaller `nli-deberta-v3-small`, on the 12 sample answers:
 
 | Grader | MAE | Pearson | QWK | Verdicts correct | Contradicted concepts accepted |
 |---|---|---|---|---|---|
@@ -62,6 +61,51 @@ rubrics for at least 2 questions.
 python -m antigravity.evaluate --questions data/private/mohler/converted/dev/questions.json --answers data/private/mohler/converted/dev/answers.csv
 ```
 
+### First results on Mohler `dev`
+
+283 answers to 10 questions, with AI-drafted rubrics not yet reviewed.
+
+| Grader | MAE | Pearson | QWK |
+|---|---|---|---|
+| Same score for everyone (median) | 0.18 | n/a | 0.00 |
+| TF-IDF | 0.19 | 0.45 | 0.41 |
+| Embedding | 0.22 | 0.20 | 0.17 |
+| NLI | 0.61 | 0.33 | 0.10 |
+
+The NLI grader is much too strict: human scores average 0.79 of full marks, and
+its error is close to that of giving everyone zero (0.79). No grader yet has a
+lower mean error than giving everyone the same score.
+
+### Changes after those results
+
+- The NLI model now sees the question, because many answers are fragments such
+  as "push".
+- Repeating words from the question earns nothing.
+- `combined` gives partial credit from word overlap, embeddings and NLI
+  together, calibrated to human marks. A score is therefore no longer the sum
+  of concept weights. The calibration includes base marks, because these
+  graders were generous.
+
+| Grader on `dev` | MAE | Pearson | QWK |
+|---|---|---|---|
+| Median of the other questions | 0.207 | -0.41 | -0.23 |
+| TF-IDF | 0.186 | 0.45 | 0.41 |
+| Words (`combined` without models) | 0.161 | 0.51 | 0.49 |
+| NLI verdicts only, small model | 0.570 | 0.41 | 0.15 |
+| NLI verdicts only, base model | 0.418 | 0.64 | 0.32 |
+| Combined, small model | 0.121 | 0.67 | 0.59 |
+| **Combined, base model** | **0.116** | **0.70** | **0.62** |
+
+The base model is now the default. The model, features and rules were chosen
+using `dev`, so expect somewhat worse results on `test`. Concept verdicts are
+still too strict to quote in student feedback.
+
+Without models, an answer that shares no words with the question or rubric gets
+zero, which is wrong for some paraphrases.
+
+To compare graders on a PC that cannot run the models, add
+`--evidence data/private/mohler/evidence-dev-base.json` to the evaluation.
+
 ## Running on Google Colab
 
 1. Build the upload file: `python scripts/make_colab_zip.py`
@@ -91,7 +135,11 @@ works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
 | `antigravity/loader.py` | Reads and validates input files |
 | `antigravity/text.py` | Sentence splitting |
 | `antigravity/baselines.py` | TF-IDF and embedding graders |
-| `antigravity/grader.py` | NLI grader |
+| `antigravity/grader.py` | NLI verdicts per concept |
+| `antigravity/overlap.py` | Word overlap that ignores question words |
+| `antigravity/evidence.py` | Saves and reloads model outputs |
+| `antigravity/combined.py` | Partial-credit scoring |
+| `antigravity/mohler.py` | Converts the Mohler dataset |
 | `antigravity/evaluate.py` | Scores graders against human marks |
 | `data/sample/` | Small hand-written dataset |
 | `tests/` | Unit tests |

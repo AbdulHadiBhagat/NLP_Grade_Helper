@@ -1,8 +1,9 @@
-"""The core grader: retrieve sentences by similarity, then verify them with NLI.
+"""NLI verdicts: does the answer support or contradict each rubric concept?
 
-For each rubric concept, the most similar sentences (and the whole answer) are
-given to an NLI model as premises, with the concept as the hypothesis. Plain
-code turns the probabilities into a verdict and adds up the weights.
+For each concept, the most similar sentences (and the whole answer) are given
+to an NLI model as premises, with the concept as the hypothesis. Students often
+answer with a fragment such as "push", so the question is put in front of each
+premise unless `with_question` is off.
 """
 
 from collections.abc import Callable, Sequence
@@ -12,7 +13,7 @@ from .baselines import Similarity
 from .models import Answer, ConceptResult, GradeResult, Question, Verdict
 from .text import split_sentences
 
-NLI_MODEL = "cross-encoder/nli-deberta-v3-small"
+NLI_MODEL = "cross-encoder/nli-deberta-v3-base"
 
 
 @dataclass(frozen=True)
@@ -23,6 +24,14 @@ class NliScore:
 
 # [(premise, hypothesis)] -> one score per pair
 Nli = Callable[[Sequence[tuple[str, str]]], Sequence[NliScore]]
+
+
+@dataclass(frozen=True)
+class NliEvidence:
+    support: float  # best entailment over all premises
+    against: float  # contradiction by the closest sentence
+    support_quote: str = ""
+    against_quote: str = ""
 
 
 def cross_encoder_nli(model_name: str = NLI_MODEL) -> Nli:
@@ -44,25 +53,52 @@ def cross_encoder_nli(model_name: str = NLI_MODEL) -> Nli:
     return nli
 
 
-def grade_answer(
+def nli_evidence(
     question: Question,
     answer: Answer,
     similarity: Similarity,
     nli: Nli,
+    with_question: bool = True,
     top_k: int = 2,
-    threshold: float = 0.5,
-) -> GradeResult:
+) -> list[NliEvidence]:
+    """One entry per concept."""
     sentences = split_sentences(answer.text)
-    if sentences:
-        matrix = similarity([c.text for c in question.concepts], sentences)
-        results = tuple(
-            _judge(concept, sentences, row, answer.text, nli, top_k, threshold)
-            for concept, row in zip(question.concepts, matrix, strict=True)
+    if not sentences:
+        return [NliEvidence(0.0, 0.0)] * len(question.concepts)
+    matrix = similarity([c.text for c in question.concepts], sentences)
+    evidence = []
+    for concept, row in zip(question.concepts, matrix, strict=True):
+        ranked = sorted(range(len(sentences)), key=lambda i: -float(row[i]))
+        quotes = [sentences[i] for i in ranked[:top_k]]
+        # The whole answer catches ideas spread over sentences.
+        if len(sentences) > 1:
+            quotes.append(answer.text)
+        prefix = f"Question: {question.text} Answer: " if with_question else ""
+        scores = nli([(prefix + quote, concept.text) for quote in quotes])
+        support, quote = max((s.entailment, q) for s, q in zip(scores, quotes))
+        # Only the closest sentence may contradict: NLI models often call an
+        # unrelated sentence a contradiction.
+        evidence.append(
+            NliEvidence(support, scores[0].contradiction, quote, quotes[0])
         )
-    else:
-        results = tuple(
-            ConceptResult(c.id, Verdict.MISSING) for c in question.concepts
-        )
+    return evidence
+
+
+def judge(concept_id: str, item: NliEvidence, threshold: float = 0.5) -> ConceptResult:
+    if item.support >= threshold and item.support >= item.against:
+        return ConceptResult(concept_id, Verdict.PRESENT, item.support_quote)
+    if item.against >= threshold:
+        return ConceptResult(concept_id, Verdict.CONTRADICTED, item.against_quote)
+    return ConceptResult(concept_id, Verdict.MISSING)
+
+
+def strict_grade(
+    question: Question, answer: Answer, evidence: Sequence[NliEvidence]
+) -> GradeResult:
+    """Full weight for each supported concept, nothing for the rest."""
+    results = tuple(
+        judge(c.id, e) for c, e in zip(question.concepts, evidence, strict=True)
+    )
     score = sum(
         c.weight
         for c, r in zip(question.concepts, results)
@@ -78,25 +114,3 @@ def grade_answer(
         confidence=0.0,
         needs_review=True,
     )
-
-
-def _judge(concept, sentences, similarities, whole, nli, top_k, threshold):
-    ranked = sorted(range(len(sentences)), key=lambda i: -float(similarities[i]))
-    premises = [sentences[i] for i in ranked[:top_k]]
-    # The whole answer catches ideas spread over sentences, e.g. with pronouns.
-    if len(sentences) > 1:
-        premises.append(whole)
-    scores = nli([(premise, concept.text) for premise in premises])
-
-    support, evidence = max(
-        (s.entailment, premise) for s, premise in zip(scores, premises)
-    )
-    # Only the closest sentence may contradict: NLI models often call an
-    # unrelated sentence a contradiction.
-    against = scores[0].contradiction
-
-    if support >= threshold and support >= against:
-        return ConceptResult(concept.id, Verdict.PRESENT, evidence)
-    if against >= threshold:
-        return ConceptResult(concept.id, Verdict.CONTRADICTED, premises[0])
-    return ConceptResult(concept.id, Verdict.MISSING)
