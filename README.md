@@ -16,6 +16,13 @@ python -m venv .venv
 On Windows with Smart App Control on, libraries the embedding baseline needs
 are blocked. The evaluation then reports the TF-IDF baseline only.
 
+## Core grader
+
+`antigravity/grader.py` picks the sentences closest to each concept, asks an NLI
+model (`cross-encoder/nli-deberta-v3-small`) whether they support or contradict
+it, and adds up the weights of the supported concepts. It has not been run with
+the real model yet. Use `notebooks/phase2_grader.ipynb`.
+
 ## Running on Google Colab
 
 1. Build the upload file: `python scripts/make_colab_zip.py`
@@ -32,7 +39,7 @@ Each question's threshold is tuned on the other questions.
 | Grader | MAE | Pearson | QWK | Contradicted concepts accepted |
 |---|---|---|---|---|
 | TF-IDF | 0.18 | 0.62 | 0.65 | 3 of 5 |
-| Embedding (`all-MiniLM-L6-v2`) | not run yet | | | |
+| Embedding (`all-MiniLM-L6-v2`, run on Colab) | 0.32 | 0.31 | 0.32 | 3 of 5 |
 
 These numbers come from the 12 hand-written sample answers. They show the code
 works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
@@ -45,6 +52,7 @@ works, not how accurate a grader is. MAE is on scores scaled to 0 to 1.
 | `antigravity/loader.py` | Reads and validates input files |
 | `antigravity/text.py` | Sentence splitting |
 | `antigravity/baselines.py` | TF-IDF and embedding graders |
+| `antigravity/grader.py` | NLI grader |
 | `antigravity/evaluate.py` | Scores graders against human marks |
 | `data/sample/` | Small hand-written dataset |
 | `tests/` | Unit tests |

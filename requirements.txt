@@ -1,2 +1,4 @@
-# Needed only for the embedding baseline. Everything else is standard library.
+# Needed only for the embedding and NLI graders. Everything else is standard library.
 sentence-transformers==6.3.0
+# Tokenizer support for the DeBERTa NLI model.
+sentencepiece
