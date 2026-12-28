@@ -18,8 +18,7 @@ correlation with human marks (0.59) but not the lowest average error. Its flags
 caught 55 of the 78 marks that were more than 1 mark out of 5 off. It is meant
 to help a teacher choose what to check, not to mark alone.
 
-An AI coding assistant (Claude Code) wrote most of the code and drafted the
-rubrics and documents. See "Use of AI tools" in the report.
+The use of AI tools is described in the [report](NLP_Grade_Helper_Report.docx).
 
 ## Setup
 
