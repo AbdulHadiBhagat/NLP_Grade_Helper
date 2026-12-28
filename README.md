@@ -3,7 +3,7 @@
 Semantic assessment of free-text exam answers against a weighted rubric. This
 project was called Anti-Gravity in its proposal and in commits up to `7b0062c`.
 
-**Group members:** Abdul Hadi Bhagat (24K-8069), Kashan Munaf (24K-8064),
+**Group members:** Abdul Hadi Bhagat (24K-8064), Kashan Munaf (24K-8069),
 Shahryar Anwer (24K-8077)
 
 | Start here | |
