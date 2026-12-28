@@ -3,6 +3,24 @@
 Semantic assessment of free-text exam answers against a weighted rubric. This
 project was called Anti-Gravity in its proposal and in commits up to `7b0062c`.
 
+**Group members:** Abdul Hadi Bhagat (24K-8069), Kashan Munaf (24K-8064),
+Shahryar Anwer (24K-8077)
+
+| Start here | |
+|---|---|
+| [Code walkthrough](WALKTHROUGH.md) | Follows one answer through the code |
+| [Report](NLP_Grade_Helper_Report.docx) | Approach, experiments, results and limits |
+| [Slides](NLP_Grade_Helper_Slides.pptx) | Presentation |
+| [Demo run book](NLP_Grade_Helper_Demo_Runbook.docx) | The dashboard, step by step |
+
+In short: on 285 answers to 10 unseen questions, the grader had the highest
+correlation with human marks (0.59) but not the lowest average error. Its flags
+caught 55 of the 78 marks that were more than 1 mark out of 5 off. It is meant
+to help a teacher choose what to check, not to mark alone.
+
+An AI coding assistant (Claude Code) wrote most of the code and drafted the
+rubrics and documents. See "Use of AI tools" in the report.
+
 ## Setup
 
 Needs Python 3.10 or newer. Run these from the project folder:
@@ -13,6 +31,16 @@ python -m venv .venv
 .venv\Scripts\python -m unittest discover -s tests -t .
 .venv\Scripts\python -m nlp_grade_helper.evaluate
 ```
+
+On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`.
+
+| File | Installs |
+|---|---|
+| `requirements.txt` | Everything for the graders, feedback, labelling sheets and most tests |
+| `requirements-dashboard.txt` | Streamlit, for the dashboard and its test |
+
+The last command grades 12 sample answers. The models it needs download from
+Hugging Face on the first run.
 
 On Windows with Smart App Control on, libraries the embedding baseline needs
 are blocked. The evaluation then reports the TF-IDF baseline only.
@@ -329,10 +357,10 @@ them. Use a human-graded dataset for evaluation.
 
 ## Phases
 
-- [ ] 0. Setup and data
-- [ ] 1. Baselines
-- [ ] 2. Core grader
-- [ ] 3. Feedback
-- [ ] 4. Confidence
-- [ ] 5. Dashboard
-- [ ] 6. Evaluation and report
+- [x] 0. Setup and data
+- [x] 1. Baselines
+- [x] 2. Core grader
+- [x] 3. Feedback
+- [x] 4. Confidence
+- [x] 5. Dashboard (reviews answers that were already graded)
+- [x] 6. Evaluation and report
